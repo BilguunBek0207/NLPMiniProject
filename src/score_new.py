@@ -118,6 +118,7 @@ def main(folder=ROOT / "recordings", results=RESULTS, data=DATA):
     split = split_readers(clips.reader.unique(), results / "new_split.json")
     used = clips[clips.use == "yes"].reset_index(drop=True)
     print(f"{len(clips)} clips from {readers} readers. Not usable: {(clips.use == 'no').sum()}. Text corrected: {(used.changed == 'yes').sum()}. Clips with lost sound: {(used.holes.astype(int) > 0).sum()}.")
+    print("Microphones (clips):", used.microphone.value_counts().to_dict())
     used["split"] = np.where(used.reader.isin(split["dev"]), "dev", "test")
     out = recognise(used, data)
     out.drop(columns="path").to_csv(data / "new_outputs.csv", index=False)

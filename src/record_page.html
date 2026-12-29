@@ -11,7 +11,7 @@ button.plain{background:#fff;color:var(--blue)}button:disabled{opacity:.45;curso
 .part p{margin:0;color:var(--soft)}.part button{flex:none;min-width:130px}
 #task{border:1px solid var(--line);border-radius:10px;padding:18px;margin:16px 0}#sentence{font-size:27px;line-height:1.4;margin:10px 0 18px}
 #meter{height:8px;border-radius:4px;background:#ececec;margin:16px 0 0;overflow:hidden}#meter div{height:100%;width:0;background:var(--blue)}
-#message{min-height:26px;margin:12px 0}.bad{color:var(--bad)}[hidden]{display:none!important}
+#device{margin:10px 0 0;font-size:15px}#message{min-height:26px;margin:12px 0}.bad{color:var(--bad)}[hidden]{display:none!important}
 </style></head><body>
 <h1>Өгүүлбэр унших бичлэг</h1>
 <div id="start">
@@ -21,7 +21,7 @@ button.plain{background:#fff;color:var(--blue)}button:disabled{opacity:.45;curso
   <label><input type="checkbox" id="consent"> Би дээрхийг уншсан, зөвшөөрч байна</label><button id="open">Үргэлжлүүлэх</button></div>
 <div id="task" hidden><div class="soft" id="step"></div><p id="sentence"></p>
   <div class="row"><button id="record">Бичиж эхлэх</button><button id="stop" class="plain" disabled>Зогсоох</button><button id="redo" class="plain">Өмнөхийг дахин бичих</button><button id="pause" class="plain">Завсарлах</button></div>
-  <div id="meter"><div></div></div></div>
+  <div id="meter"><div></div></div><p class="soft" id="device"></p></div>
 <div id="message" role="status" aria-live="polite"></div>
 <div id="parts" hidden></div>
 <script>
@@ -58,7 +58,7 @@ function show(){const p=parts[part];if(!p.next){home();return say(Object.values(
 $("record").onclick=async()=>{const mine=++run;$("record").disabled=$("redo").disabled=true;say("");let m;
   try{m=await openMic(b=>{let top=0;for(const v of b)top=Math.max(top,Math.abs(v));meter(Math.min(1,Math.sqrt(top)))})}
   catch(e){show();return say(e.name=="NotAllowedError"?"Микрофон ашиглах зөвшөөрөл алга. Хаягийн мөрний хажуугаас зөвшөөрөөд дахин оролдоно уу.":e.name=="NotFoundError"?"Микрофон олдсонгүй.":e.message,true)}
-  if(mine!==run)return m.close();mic=m;m.sound.length=0;$("stop").disabled=false;$("stop").focus();say("Бичиж байна. Өгүүлбэрээ уншаад «Зогсоох» дээр дарна уу.")};
+  if(mine!==run)return m.close();mic=m;m.sound.length=0;$("device").textContent="Микрофон: "+(m.track.label||"нэр тодорхойгүй");$("stop").disabled=false;$("stop").focus();say("Бичиж байна. Өгүүлбэрээ уншаад «Зогсоох» дээр дарна уу.")};
 $("stop").onclick=async()=>{const m=mic,task=parts[part].next,s=m.track.getSettings();mic=null;m.close();meter(0);$("stop").disabled=$("pause").disabled=true;say("Хадгалж байна ...");
   try{const r=await send("/save",wav(m.sound,m.rate),{"X-File":task.file,"X-Microphone":(m.track.label||"").replace(/[^\x20-\x7e]/g,"?"),"X-Cleaning":`echo ${s.echoCancellation}, noise ${s.noiseSuppression}, gain ${s.autoGainControl}`});
     show();if(r.holes)say("Хадгаллаа, гэхдээ дуу түр тасарсан байна. Бусад программаа хаагаад «Өмнөхийг дахин бичих» дээр дарна уу.",true);else if(parts[part].next)say(`✓ Хадгаллаа (${r.seconds.toFixed(1)} секунд).`)}catch(e){show();say(e.message,true)}};
