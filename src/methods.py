@@ -37,7 +37,7 @@ def spelling_fixer():
             return word
         parts = [(word[:i], word[i:]) for i in range(len(word) + 1)]
         near = {a + b[1:] for a, b in parts if b} | {a + c + b[1:] for a, b in parts if b for c in LETTERS[1:]} | {a + c + b for a, b in parts for c in LETTERS[1:]}
-        return max(near & count.keys(), key=count.get, default=word)
+        return max(near & count.keys(), key=lambda w: (count[w], w), default=word)  # equally frequent: the last in the alphabet, so that every run gives the same
 
     return lambda text: " ".join(map(fix, text.split()))
 

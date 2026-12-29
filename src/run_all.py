@@ -1,4 +1,4 @@
-"""Run the whole project again, from the downloaded files to the figures. Takes about half an hour.
+"""Run the whole project again, from the downloaded files to the figures. Takes about 40 minutes.
 
 Run:  .venv/Scripts/python src/run_all.py
 The downloads must be there first (src/download.py). Steps that do not need each other run at the same time.

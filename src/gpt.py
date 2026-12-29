@@ -28,6 +28,8 @@ def without_last_word(text):
 
 class GPT:
     def __init__(self):
+        # PyTorch keeps freed memory for later. Without a limit it grows into normal memory, and that is very slow.
+        torch.cuda.set_per_process_memory_fraction(0.75)
         folder = MODELS / "goldfish_mn"
         self.tokenizer = PreTrainedTokenizerFast(tokenizer_file=str(folder / "tokenizer.json"), cls_token="[CLS]", sep_token="[SEP]")
         self.model = AutoModelForCausalLM.from_pretrained(folder, dtype=torch.float16).cuda().eval()

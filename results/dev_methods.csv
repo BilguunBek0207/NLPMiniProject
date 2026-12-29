@@ -1,6 +1,6 @@
 method,dev WER,dev CER
 Greedy (no language model),30.49,8.16
-Greedy + spelling dictionary,23.88,7.59
+Greedy + spelling dictionary,23.87,7.59
 "Beam search, no language model",30.32,8.12
 Beam + letter n-gram,11.31,4.26
 Beam + word n-gram,17.84,6.1

@@ -1,5 +1,5 @@
 question,method,compared with,WER change,low,high,answer
-Does a spelling dictionary help?,spelling,greedy,-6.16,-6.6,-5.74,yes
+Does a spelling dictionary help?,spelling,greedy,-6.16,-6.6,-5.73,yes
 Does beam search alone help?,beam,greedy,-0.11,-0.25,0.02,not clear
 Does a letter n-gram help?,char,beam,-18.32,-19.35,-17.24,yes
 Does a word n-gram help?,word,beam,-11.76,-12.71,-10.85,yes

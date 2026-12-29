@@ -1,6 +1,6 @@
 method,fixed,broken,wrong with greedy,words
 Greedy (no language model),0,0,6852,22978
-Greedy + spelling dictionary,1500,72,6852,22978
+Greedy + spelling dictionary,1499,72,6852,22978
 "Beam search, no language model",141,83,6852,22978
 Beam + letter n-gram,4330,132,6852,22978
 Beam + word n-gram,3128,194,6852,22978

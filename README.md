@@ -29,7 +29,7 @@ You need Windows, Python 3.12 and an NVIDIA graphics card with 6 GB of memory. T
 python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt
 .venv/Scripts/python src/download.py speech        also: gpt, text and mms (6.5 GB together, from Hugging Face)
-.venv/Scripts/python src/run_all.py                every step, about half an hour
+.venv/Scripts/python src/run_all.py                every step, about 40 minutes
 .venv/Scripts/python -m pytest -q tests            checks the code written from scratch
 ```
 

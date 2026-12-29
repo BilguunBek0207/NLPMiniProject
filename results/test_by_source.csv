@@ -1,6 +1,6 @@
 method,church WER,church CER,parliament WER,parliament CER
 Greedy (no language model),27.68,7.34,41.42,11.2
-Greedy + spelling dictionary,22.12,6.92,33.3,10.62
+Greedy + spelling dictionary,22.12,6.92,33.31,10.63
 "Beam search, no language model",27.57,7.36,41.31,11.17
 Beam + letter n-gram,11.41,4.17,15.9,5.6
 Beam + word n-gram,17.54,5.72,23.87,8.24
