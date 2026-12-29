@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="mn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Өгүүлбэр унших бичлэг</title>
+<style>
+:root{--ink:#191919;--soft:#5f5f5f;--line:#dcdcdc;--blue:#1c66bd;--bad:#b3261e}
+*{box-sizing:border-box}body{font:17px/1.5 "Segoe UI",sans-serif;color:var(--ink);background:#fff;max-width:720px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:26px;line-height:1.25;margin:0 0 8px}h2{font-size:18px;margin:0 0 4px}p{margin:0 0 12px}ul{margin:0 0 16px;padding-left:22px}.soft{color:var(--soft)}label{display:block;margin-bottom:14px}
+input[type=number]{font:inherit;width:90px;padding:8px 10px;border:1px solid #949494;border-radius:6px}
+button{font:inherit;padding:9px 18px;border:1px solid var(--blue);border-radius:6px;background:var(--blue);color:#fff;cursor:pointer}
+button.plain{background:#fff;color:var(--blue)}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #9cc4f2;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px}.part{border-top:1px solid var(--line);padding:16px 0;display:flex;gap:16px;justify-content:space-between;align-items:flex-start}
+.part p{margin:0;color:var(--soft)}.part button{flex:none;min-width:130px}
+#task{border:1px solid var(--line);border-radius:10px;padding:18px;margin:16px 0}#sentence{font-size:27px;line-height:1.4;margin:10px 0 18px}
+#meter{height:8px;border-radius:4px;background:#ececec;margin:16px 0 0;overflow:hidden}#meter div{height:100%;width:0;background:var(--blue)}
+#message{min-height:26px;margin:12px 0}.bad{color:var(--bad)}[hidden]{display:none!important}
+</style></head><body>
+<h1>Өгүүлбэр унших бичлэг</h1>
+<div id="start">
+  <p>Та 40 богино өгүүлбэр уншина. Ойролцоогоор 15 минут болно.</p>
+  <ul><li>Бичлэгийг зөвхөн яриаг текст болгох оюутны судалгаанд ашиглана.</li><li>Бичлэг зөвхөн энэ компьютерт хадгалагдана. Интернэтэд тавихгүй.</li><li>Таны нэрийг хадгалахгүй, зөвхөн дугаар хадгална.</li><li>Та хүссэн үедээ болиулж, бичлэгээ устгуулж болно.</li></ul>
+  <label>Таны дугаар <input type="number" id="reader" min="0" max="10" inputmode="numeric"></label>
+  <label><input type="checkbox" id="consent"> Би дээрхийг уншсан, зөвшөөрч байна</label><button id="open">Үргэлжлүүлэх</button></div>
+<div id="task" hidden><div class="soft" id="step"></div><p id="sentence"></p>
+  <div class="row"><button id="record">Бичиж эхлэх</button><button id="stop" class="plain" disabled>Зогсоох</button><button id="redo" class="plain">Өмнөхийг дахин бичих</button><button id="pause" class="plain">Завсарлах</button></div>
+  <div id="meter"><div></div></div></div>
+<div id="message" role="status" aria-live="polite"></div>
+<div id="parts" hidden></div>
+<script>
+const $=id=>document.getElementById(id);let reader="",parts={},part="",mic=null,run=0;
+const INFO={quiet:["1. Чимээгүй өрөө","Цонх, хаалгаа хаагаад, хэвийн хурдаар уншина уу."],noisy:["2. Энгийн чимээтэй газар","Хүмүүс ярьж байгаа, зурагт ажиллаж байгаа, эсвэл гудамжны чимээтэй газар уншина уу."]};
+const say=(text,bad)=>{$("message").textContent=text;$("message").className=bad?"bad":""},meter=l=>$("meter").firstElementChild.style.width=l*100+"%";
+async function send(path,body="",headers={}){let r;try{r=await fetch(path,{method:"POST",body,headers:{"X-Reader":reader,...headers}})}catch{throw new Error("Бичлэгийн программ ажиллахгүй байна. Терминал дээр дахин асаана уу.")}
+  const d=await r.json();if(d.problem)throw new Error(d.problem);parts=d.parts;return d}
+
+// The raw sound of the microphone. The browser's own cleaning is switched off, because it changes the voice.
+// "playback" asks for a larger buffer, to lower the risk that a busy computer loses a little sound. record.py counts such holes.
+async function openMic(onSound){
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const context=new AudioContext({latencyHint:"playback"}),sound=[];let closed=false;await context.resume();
+  const code=`registerProcessor("take",class extends AudioWorkletProcessor{process(i){if(i[0][0])this.port.postMessage(i[0][0].slice());return true}})`;
+  await context.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:"text/javascript"})));
+  const take=new AudioWorkletNode(context,"take",{numberOfOutputs:0,channelCount:1,channelCountMode:"explicit"});
+  take.port.onmessage=e=>{if(closed)return;sound.push(e.data);onSound(e.data)};context.createMediaStreamSource(stream).connect(take);
+  return {sound,rate:context.sampleRate,track:stream.getAudioTracks()[0],close(){closed=true;stream.getTracks().forEach(t=>t.stop());context.close()}}}
+function wav(sound,rate){const n=sound.reduce((s,p)=>s+p.length,0),v=new DataView(new ArrayBuffer(44+2*n));let at=44;
+  const text=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));text(0,"RIFF");v.setUint32(4,36+2*n,true);text(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,rate,true);v.setUint32(28,2*rate,true);v.setUint16(32,2,true);v.setUint16(34,16,true);text(36,"data");v.setUint32(40,2*n,true);
+  for(const p of sound)for(const x of p){v.setInt16(at,Math.max(-1,Math.min(1,x))*32767,true);at+=2}return v.buffer}
+
+function home(){run++;if(mic){mic.close();mic=null}meter(0);$("task").hidden=true;$("parts").hidden=false;
+  $("parts").replaceChildren(...Object.keys(INFO).filter(id=>parts[id]).map(id=>{const p=parts[id],div=document.createElement("div"),left=document.createElement("div"),b=document.createElement("button");
+    div.className="part";for(const [tag,text] of [["h2",INFO[id][0]],["p",INFO[id][1]],["p",`${p.total} өгүүлбэрээс ${p.done} нь хадгалагдсан`]]){const e=document.createElement(tag);e.textContent=text;left.append(e)}
+    b.textContent=!p.next?"✓ Дууссан":p.done?"Үргэлжлүүлэх":"Эхлэх";b.disabled=!p.next;b.onclick=()=>{part=id;say("");show()};div.append(left,b);return div}));
+  if(Object.values(parts).some(p=>p.done)){const b=document.createElement("button");b.className="plain";b.textContent=$("redo").textContent;b.onclick=again;$("parts").append(b)}}
+function show(){const p=parts[part];if(!p.next){home();return say(Object.values(parts).every(p=>!p.next)?"✓ Бүх бичлэг хадгалагдлаа. Баярлалаа! Хуудсаа хааж болно.":`✓ «${INFO[part][0]}» хэсэг дууслаа.`)}
+  $("parts").hidden=true;$("task").hidden=false;$("step").textContent=`${INFO[part][0]}: ${p.total} өгүүлбэрийн ${p.done+1} дэх нь`;$("sentence").textContent=p.next.sentence;
+  $("record").disabled=$("pause").disabled=false;$("redo").disabled=!Object.values(parts).some(p=>p.done);$("stop").disabled=true;$("record").focus()}
+
+$("record").onclick=async()=>{const mine=++run;$("record").disabled=$("redo").disabled=true;say("");let m;
+  try{m=await openMic(b=>{let top=0;for(const v of b)top=Math.max(top,Math.abs(v));meter(Math.min(1,Math.sqrt(top)))})}
+  catch(e){show();return say(e.name=="NotAllowedError"?"Микрофон ашиглах зөвшөөрөл алга. Хаягийн мөрний хажуугаас зөвшөөрөөд дахин оролдоно уу.":e.name=="NotFoundError"?"Микрофон олдсонгүй.":e.message,true)}
+  if(mine!==run)return m.close();mic=m;m.sound.length=0;$("stop").disabled=false;$("stop").focus();say("Бичиж байна. Өгүүлбэрээ уншаад «Зогсоох» дээр дарна уу.")};
+$("stop").onclick=async()=>{const m=mic,task=parts[part].next,s=m.track.getSettings();mic=null;m.close();meter(0);$("stop").disabled=$("pause").disabled=true;say("Хадгалж байна ...");
+  try{const r=await send("/save",wav(m.sound,m.rate),{"X-File":task.file,"X-Microphone":(m.track.label||"").replace(/[^\x20-\x7e]/g,"?"),"X-Cleaning":`echo ${s.echoCancellation}, noise ${s.noiseSuppression}, gain ${s.autoGainControl}`});
+    show();if(r.holes)say("Хадгаллаа, гэхдээ дуу түр тасарсан байна. Бусад программаа хаагаад «Өмнөхийг дахин бичих» дээр дарна уу.",true);else if(parts[part].next)say(`✓ Хадгаллаа (${r.seconds.toFixed(1)} секунд).`)}catch(e){show();say(e.message,true)}};
+async function again(){try{part=(await send("/redo")).part;show();say("Сүүлийн бичлэгийг устгалаа. Дахин бичнэ үү.")}catch(e){say(e.message,true)}}
+$("redo").onclick=again;
+$("pause").onclick=()=>{home();say("Хадгалсан бичлэгүүд хэвээр байгаа. Хүссэн үедээ үргэлжлүүлнэ үү.")};
+$("open").onclick=async()=>{if(!$("consent").checked)return say("Эхлээд зөвшөөрлөө тэмдэглэнэ үү.",true);reader=$("reader").value;
+  try{await send("/agree");$("start").hidden=true;say("");home()}catch(e){say(e.message,true)}};
+</script></body></html>

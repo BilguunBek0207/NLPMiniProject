@@ -1,0 +1,10 @@
+question,method,compared with,WER change,low,high,answer
+Does a spelling dictionary help?,spelling,greedy,-6.16,-6.6,-5.74,yes
+Does beam search alone help?,beam,greedy,-0.11,-0.25,0.02,not clear
+Does a letter n-gram help?,char,beam,-18.32,-19.35,-17.24,yes
+Does a word n-gram help?,word,beam,-11.76,-12.71,-10.85,yes
+Is the word n-gram better than the letter n-gram?,word,char,6.55,6.05,7.02,"no, it is worse"
+Are both n-grams better than the word n-gram?,both,word,-7.18,-7.67,-6.64,yes
+Does the GPT help without an n-gram?,beam_gpt,beam,-6.58,-7.02,-6.17,yes
+Does the GPT help after the best n-gram?,gpt,both,-0.64,-0.84,-0.46,yes
+Do earlier sentences help the GPT?,gpt_context,gpt,0.03,-0.06,0.11,not clear

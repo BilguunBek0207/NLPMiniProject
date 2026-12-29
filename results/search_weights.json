@@ -1,0 +1,22 @@
+{
+  "char": {
+    "char": 0.9,
+    "word": 0.0,
+    "length": 3.0
+  },
+  "word": {
+    "char": 0.0,
+    "word": 0.6,
+    "length": 6.0
+  },
+  "both": {
+    "char": 0.8,
+    "word": 0.35,
+    "length": 3.5
+  },
+  "none": {
+    "char": 0.0,
+    "word": 0.0,
+    "length": 0.0
+  }
+}

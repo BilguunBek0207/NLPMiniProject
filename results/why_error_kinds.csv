@@ -1,0 +1,7 @@
+kind,Greedy (no language model),"Beam search, no language model",Beam + both n-grams,Best n-gram + GPT
+consonant in the beginning,1390,1409,362,323
+consonant in the ending,1430,1418,497,457
+very different word,1718,1722,916,895
+vowel in the beginning,824,817,140,144
+vowel in the ending,709,715,144,121
+"word missing, split or joined",781,713,485,486

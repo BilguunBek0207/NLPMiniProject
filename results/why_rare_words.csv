@@ -1,0 +1,10 @@
+method,"101 to 10,000 times",3 to 100 times,"more than 10,000 times","never, or 1 to 2 times"
+Greedy (no language model),33.07,52.72,16.75,69.46
+Greedy + spelling dictionary,24.42,39.35,14.82,84.95
+"Beam search, no language model",32.93,52.48,16.28,69.89
+Beam + letter n-gram,10.55,25.49,6.7,60.43
+Beam + word n-gram,16.86,40.31,8.08,74.62
+Beam + both n-grams,9.76,25.3,6.53,61.51
+"Beam + GPT, no n-gram",25.08,42.14,12.77,62.8
+Best n-gram + GPT,9.17,24.39,6.41,58.06
+Best n-gram + GPT + earlier sentences,9.3,24.34,6.41,57.85

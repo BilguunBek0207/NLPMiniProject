@@ -1,0 +1,10 @@
+method,fixed,broken,wrong with greedy,words
+Greedy (no language model),0,0,6852,22978
+Greedy + spelling dictionary,1500,72,6852,22978
+"Beam search, no language model",141,83,6852,22978
+Beam + letter n-gram,4330,132,6852,22978
+Beam + word n-gram,3128,194,6852,22978
+Beam + both n-grams,4453,145,6852,22978
+"Beam + GPT, no n-gram",1632,74,6852,22978
+Best n-gram + GPT,4583,157,6852,22978
+Best n-gram + GPT + earlier sentences,4577,165,6852,22978

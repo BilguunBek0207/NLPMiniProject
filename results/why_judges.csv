@@ -1,0 +1,5 @@
+model,bits per letter,"bits per letter, church","bits per letter, parliament",prefers the correct sentence %
+letter n-gram,1.65,1.72,1.46,94.66
+word n-gram,1.59,1.66,1.36,92.18
+"GPT, small letters",1.63,1.66,1.53,95.85
+"GPT, capital at the start",1.58,1.61,1.5,95.85

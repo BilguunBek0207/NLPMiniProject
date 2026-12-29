@@ -1,0 +1,12 @@
+method,dev WER,dev CER
+Greedy (no language model),30.49,8.16
+Greedy + spelling dictionary,23.88,7.59
+"Beam search, no language model",30.32,8.12
+Beam + letter n-gram,11.31,4.26
+Beam + word n-gram,17.84,6.1
+Beam + both n-grams,10.69,4.13
+"Beam + GPT, no n-gram",23.64,6.92
+Best n-gram + GPT,10.0,4.01
+Best n-gram + GPT + earlier sentences,9.94,4.02
+perfect_beam,22.03,6.0
+perfect_ngram,7.48,2.94

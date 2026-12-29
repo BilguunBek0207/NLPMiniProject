@@ -1,0 +1,4 @@
+beam width,"char n-gram, WER","word n-gram, WER"
+10,13.9,21.65
+50,12.52,19.7
+250,12.28,19.0

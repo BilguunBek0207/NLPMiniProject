@@ -1,0 +1,18 @@
+{
+  "best n-gram": "both",
+  "beam_gpt": {
+    "ngram": 0.0,
+    "gpt": 0.7,
+    "length": 1.5
+  },
+  "gpt": {
+    "ngram": 0.75,
+    "gpt": 0.5,
+    "length": 1.5
+  },
+  "gpt_context": {
+    "ngram": 0.75,
+    "gpt": 0.5,
+    "length": 1.0
+  }
+}
