@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from check_sentences import problems, read_sentences, shared
 from common import ROOT
 from record import Recorder, count_holes, make_server
+from score_new import read_new, split_readers, tables, whole_errors
 
 LIST = ROOT / "sentences/reading_list.csv"
 
@@ -92,3 +93,57 @@ def test_shared_words_are_found():
     table = pd.DataFrame({"truth": ["нэг хоёр гурав дөрөв тав зургаа долоо", "их сайн байна"]})
     assert set(shared(table, ["өө хоёр гурав дөрөв тав зургаа долоо аа", "энэ их сайн байна даа"])) == {"хоёр гурав дөрөв тав зургаа долоо", "их сайн байна"}
     assert not shared(table, ["нэг хоёр гурав дөрөв тав", "их сайн байнаа"])
+
+
+def test_listening_page(call, tmp_path):
+    clip = "r02_quiet_01.wav"
+    call("/agree", 2)
+    call("/save", 2, sound(), X_File=clip)
+    check = lambda use, marked, file=clip: call("/check", 2, json.dumps({"file": file, "use": use, "marked": marked}).encode())
+    assert call("/clips", 2)[1]["clips"][0]["check"] is None
+    assert check(True, "Энэ [Бат-Эрдэнэ] гуай.")[1]["clips"][0]["check"]["truth"] == "энэ бат эрдэнэ гуай"
+    row = pd.read_csv(tmp_path / "reader_02/checks.csv").iloc[0]
+    assert (row.use, row.names, row.changed) == ("yes", "бат эрдэнэ", "yes")
+    for use, text, file in ((True, "5 хүн", clip), (True, "", clip), (True, "Энэ [Бат гуай", clip), (True, "Энэ", "r02_quiet_02.wav")):
+        assert check(use, text, file)[0] == 400
+    assert check(False, "")[0] == 200  # a clip that cannot be used needs no text
+    assert call("/readers", "")[1] == {"readers": [{"reader": 2, "clips": 1, "checked": 1}]}
+    call("/redo", 2)  # a new recording must be listened to again
+    assert call("/readers", "")[1] == {"readers": []} and len(pd.read_csv(tmp_path / "reader_02/checks.csv")) == 0
+
+
+def test_clips_can_be_played_but_nothing_else(call, tmp_path):
+    call("/agree", 2)
+    call("/save", 2, sound(), X_File="r02_quiet_01.wav")
+    base = call.__closure__[0].cell_contents.server_port
+    get = lambda path: urllib.request.urlopen(f"http://127.0.0.1:{base}{path}").read()
+    assert get("/clip/r02_quiet_01.wav") == sound() and b"<html" in get("/check")
+    for path in ("/clip/r02_quiet_02.wav", "/clip/../reader_02/consent.txt", "/clip/clips.csv"):
+        with pytest.raises(urllib.error.HTTPError):
+            get(path)
+
+
+def test_unfinished_readers_are_not_scored(call, tmp_path):
+    call("/agree", 2)
+    call("/save", 2, sound(), X_File="r02_quiet_01.wav")
+    clips, missing = read_new(tmp_path)
+    assert not len(clips) and missing == ["reader 2: 1 of 40 clips recorded, 1 of them not listened to"]
+
+
+def test_split_is_made_once(tmp_path):
+    file = tmp_path / "split.json"
+    for readers, dev in ((range(1, 11), 3), (range(1, 7), 2)):
+        file.unlink(missing_ok=True)
+        split = split_readers(readers, file)
+        assert len(split["dev"]) == dev and sorted(split["dev"] + split["test"]) == list(readers)
+    with pytest.raises(SystemExit):  # nobody can join after the split
+        split_readers(range(1, 8), file)
+
+
+def test_every_word_of_new_sentences_counts():
+    errors = whole_errors(["нэг хоёр гурав"], ["хоёр гурав дөрөв"])
+    assert [int(x[0]) for x in errors["WER"]] == [2, 3]
+    out = pd.DataFrame({"truth": ["а б", "а б"], "reader": [1, 2], "part": ["quiet", "noisy"], "kind": ["news", "names"], "greedy": ["а", "в г"], "both": ["а б", "а г"], "gpt": ["а б", "а б"]})
+    rates, changes = tables(pd.concat([out, out.assign(kind="everyday")]))
+    assert rates[rates.clips == "all"].WER.tolist() == [75, 25, 0]
+    assert changes[changes.clips == "noisy"]["WER change"].tolist() == [-50, -50]

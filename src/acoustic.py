@@ -25,18 +25,27 @@ def fold(probabilities, vocabulary):
     return out
 
 
-@torch.inference_mode()
+class Listener:
+    def __init__(self):
+        self.processor = AutoProcessor.from_pretrained(MMS, target_lang="mon")
+        self.model = Wav2Vec2ForCTC.from_pretrained(MMS, target_lang="mon", ignore_mismatched_sizes=True, dtype=torch.float16).cuda().eval()
+        self.vocabulary = self.processor.tokenizer.get_vocab()
+
+    @torch.inference_mode()
+    def __call__(self, audio):
+        """Sound at 16 kHz -> (log probabilities of our letters in every 20 ms step, the text that MMS itself would write)."""
+        values = self.processor(audio, sampling_rate=SAMPLE_RATE, return_tensors="pt").input_values
+        logits = self.model(values.cuda().half()).logits[0].float()
+        return fold(logits.softmax(-1), self.vocabulary).clamp_min(1e-8).log().half().cpu().numpy(), self.processor.decode(logits.argmax(-1))
+
+
 def main():
-    processor = AutoProcessor.from_pretrained(MMS, target_lang="mon")
-    model = Wav2Vec2ForCTC.from_pretrained(MMS, target_lang="mon", ignore_mismatched_sizes=True, dtype=torch.float16).cuda().eval()
-    vocabulary = processor.tokenizer.get_vocab()
+    listen = Listener()
     clips, saved, released, start = read_clips(), {}, [], time.perf_counter()
     with np.load(DATA / "audio.npz") as audio:
         for i, clip in enumerate(clips.clip_id):  # one at a time, to save memory and avoid padding
-            values = processor(audio[clip].astype(np.float32) / 32768, sampling_rate=SAMPLE_RATE, return_tensors="pt").input_values
-            logits = model(values.cuda().half()).logits[0].float()
-            released.append(processor.decode(logits.argmax(-1)))
-            saved[clip] = fold(logits.softmax(-1), vocabulary).clamp_min(1e-8).log().half().cpu().numpy()
+            saved[clip], text = listen(audio[clip].astype(np.float32) / 32768)
+            released.append(text)
             if i % 500 == 0:
                 print(f"{i} of {len(clips)} clips, {time.perf_counter() - start:.0f} s", flush=True)
     np.savez(DATA / "letter_probabilities.npz", **saved)

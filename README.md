@@ -42,6 +42,8 @@ The test speech above is only from church talks and parliament. To test everyday
 - `sentences/`: 160 everyday, 120 news-style and 120 with names of people and places. Names are in [brackets], so they can be scored apart. The sentences and the people in them are made up.
 - `src/check_sentences.py`: checks that no sentence shares six words in a row with the n-gram text, then gives every reader 40 different sentences (`sentences/reading_list.csv`).
 - `src/record.py`: the recording page. Open http://127.0.0.1:8770 after starting it. Reader 0 is for trying it. Close other programs while you record: on a busy computer the browser can lose about 10 ms of sound. The column `holes` in `clips.csv` counts this, and the page asks for a new try.
+- http://127.0.0.1:8770/check, in the same program: listen to every clip and correct the text where the reader said something else.
+- `src/score_new.py`: tests the unchanged system on the checked clips and scores every word. It needs at least 6 readers who finished all 40 sentences. The readers are divided into dev and test by lot, once, before any result is seen.
 
 The recordings stay in `recordings/` on this computer and are never put in Git. Readers have a number, not a name. To delete a reader's recordings, delete the folder `recordings/reader_NN`.
 

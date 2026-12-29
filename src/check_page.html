@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="mn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Бичлэг шалгах</title>
+<style>
+:root{--ink:#191919;--soft:#5f5f5f;--line:#dcdcdc;--blue:#1c66bd;--bad:#b3261e}
+*{box-sizing:border-box}body{font:17px/1.5 "Segoe UI",sans-serif;color:var(--ink);background:#fff;max-width:760px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:26px;line-height:1.25;margin:0 0 8px}p{margin:0 0 12px}ul{margin:0 0 16px;padding-left:22px}.soft{color:var(--soft)}
+button{font:inherit;padding:9px 18px;border:1px solid var(--blue);border-radius:6px;background:var(--blue);color:#fff;cursor:pointer}button.plain{background:#fff;color:var(--blue)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #9cc4f2;outline-offset:2px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#clip{border:1px solid var(--line);border-radius:10px;padding:18px;margin:16px 0}audio{width:100%;margin:12px 0}
+textarea{font:inherit;font-size:22px;line-height:1.4;width:100%;padding:10px;border:1px solid #949494;border-radius:6px;margin-bottom:14px;resize:vertical}
+#message{min-height:26px;margin:12px 0}.bad{color:var(--bad)}[hidden]{display:none!important}
+</style></head><body>
+<h1>Бичлэг шалгах</h1>
+<ul class="soft"><li>Бичлэгийг эцэс хүртэл сонсоод, уншигчийн <b>яг хэлсэн</b> үгийг бичнэ. Буруу уншсан бол текстийг засна, бичлэгийг биш.</li><li>Хүн, газрын нэр [хаалтан] дотор байна. Хаалтыг нь үлдээнэ.</li><li>Өгүүлбэр дутуу, эсвэл өөр хүн давхар ярьсан бол «Ашиглахгүй» дээр дарна.</li></ul>
+<div id="readers" class="row"></div>
+<div id="clip" hidden><div class="soft" id="step"></div><audio id="sound" controls></audio>
+  <label for="text" class="soft">Уншигчийн хэлсэн үг</label><textarea id="text" rows="2" lang="mn"></textarea>
+  <div class="row"><button id="save">Хадгалаад дараагийнх</button><button id="again" class="plain">Дахин сонсох</button><button id="bad" class="plain">Ашиглахгүй</button><button id="back" class="plain">Өмнөх</button><button id="next" class="plain">Дараах</button></div></div>
+<div id="message" role="status" aria-live="polite"></div>
+<script>
+const $=id=>document.getElementById(id);let reader=null,clips=[],at=0;
+const say=(text,bad)=>{$("message").textContent=text;$("message").className=bad?"bad":""};
+async function send(path,body=""){let r;try{r=await fetch(path,{method:"POST",body,headers:reader===null?{}:{"X-Reader":reader}})}catch{throw new Error("Программ ажиллахгүй байна. Терминал дээр дахин асаана уу.")}const d=await r.json();if(d.problem)throw new Error(d.problem);return d}
+async function list(){const d=await send("/readers");if(!d.readers.length)say("Одоогоор бичлэг алга байна.");
+  $("readers").replaceChildren(...d.readers.map(r=>{const b=document.createElement("button");b.className=r.reader===reader?"":"plain";b.textContent=`№${r.reader}: ${r.checked}/${r.clips}${r.checked===r.clips?" ✓":""}`;b.onclick=()=>open(r.reader).catch(e=>say(e.message,true));return b}))}
+async function open(n){reader=n;clips=(await send("/clips")).clips;const first=clips.findIndex(c=>!c.check);at=Math.max(first,0);await list();say("");show()}
+function show(){const c=clips[at],k=c.check;$("clip").hidden=false;$("step").textContent=`Уншигч №${reader}, ${c.part==="quiet"?"чимээгүй":"чимээтэй"}, ${clips.length}-ийн ${at+1}`+(k?k.use==="yes"?" · шалгасан":" · ашиглахгүй":"")+(+c.holes?" · дуу тасарсан байж магадгүй":"");
+  $("text").value=k?k.marked:c.marked;$("back").disabled=at===0;$("next").disabled=at===clips.length-1;$("sound").src="/clip/"+c.file;$("sound").play().catch(()=>{});$("text").focus()}
+async function save(use){$("save").disabled=$("bad").disabled=true;try{clips=(await send("/check",JSON.stringify({file:clips[at].file,use,marked:$("text").value}))).clips;await list();
+    const next=[...clips.keys()].map(i=>(at+1+i)%clips.length).find(i=>!clips[i].check);
+    if(next===undefined){$("sound").pause();$("clip").hidden=true;say(`✓ Уншигч №${reader}: бүх бичлэгийг шалгалаа.`)}else{at=next;say("✓ Хадгаллаа.");show()}}
+  catch(e){say(e.message,true)}finally{$("save").disabled=$("bad").disabled=false}}
+$("save").onclick=()=>save(true);$("bad").onclick=()=>save(false);$("again").onclick=()=>{$("sound").currentTime=0;$("sound").play()};
+$("back").onclick=()=>{at--;say("");show()};$("next").onclick=()=>{at++;say("");show()};
+$("text").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();if(!e.repeat&&!$("save").disabled)save(true)}};
+list().catch(e=>say(e.message,true));
+</script></body></html>

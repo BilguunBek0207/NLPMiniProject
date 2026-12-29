@@ -20,12 +20,16 @@ READERS = 10
 NAME = re.compile(r"\[([^\]]+)\]")
 
 
+def names_in(line):
+    return "|".join(clean(n) for n in NAME.findall(line))
+
+
 def read_sentences():
     rows = []
     for kind in COUNTS:
         for line in (FOLDER / f"{kind}.txt").read_text(encoding="utf-8").splitlines():
             shown = NAME.sub(r"\1", line).strip()
-            rows.append({"kind": kind, "sentence": shown, "truth": clean(shown), "names": "|".join(clean(n) for n in NAME.findall(line))})
+            rows.append({"kind": kind, "sentence": shown, "marked": line.strip(), "truth": clean(shown), "names": names_in(line)})
     return pd.DataFrame(rows)
 
 
@@ -70,7 +74,7 @@ def deal(table):
     out = out.sample(frac=1, random_state=42)  # mix the kinds
     out = out.sort_values(["reader", "part"], ascending=[True, False], kind="stable")
     out["number"] = out.groupby(["reader", "part"]).cumcount() + 1
-    return out[["reader", "part", "number", "kind", "sentence", "truth", "names"]]
+    return out[["reader", "part", "number", "kind", "sentence", "marked", "truth", "names"]]
 
 
 def main():
