@@ -77,7 +77,11 @@ def interval(values, level=0.95):
 
 def word_pairs(truth, heard):
     """Match each correct word with what was heard: (correct word, heard word or None if it does not match one word)."""
-    truth, heard = middle(truth).split(), match_middle(truth, heard)[2].split()
+    return match_words(middle(truth).split(), match_middle(truth, heard)[2].split())
+
+
+def match_words(truth, heard):
+    """The same for two lists of words, without cutting anything off."""
     pairs = [(w, None) for w in truth]
     for op in Levenshtein.opcodes(truth, heard):
         if op.tag in ("equal", "replace"):

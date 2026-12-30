@@ -1,0 +1,4 @@
+method,names: words,names: % wrong,names: fixed,names: broken,other: words,other: % wrong,other: fixed,other: broken
+greedy,100,57.0,0,0,1266,39.18,0,0
+both,100,34.0,25,2,1266,16.35,297,8
+gpt,100,33.0,25,1,1266,15.88,304,9

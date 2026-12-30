@@ -1,0 +1,13 @@
+clips,method,compared with,WER change,low,high
+all,Beam + both n-grams,Greedy (no language model),-24.08,-26.83,-21.74
+all,Best n-gram + GPT,Beam + both n-grams,-0.81,-1.86,0.43
+quiet,Beam + both n-grams,Greedy (no language model),-21.71,-26.37,-18.21
+quiet,Best n-gram + GPT,Beam + both n-grams,-1.03,-1.82,-0.29
+noisy,Beam + both n-grams,Greedy (no language model),-26.42,-27.73,-25.27
+noisy,Best n-gram + GPT,Beam + both n-grams,-0.58,-2.7,2.24
+everyday,Beam + both n-grams,Greedy (no language model),-24.64,-31.8,-17.6
+everyday,Best n-gram + GPT,Beam + both n-grams,-1.63,-3.56,0.88
+news,Beam + both n-grams,Greedy (no language model),-22.89,-25.18,-20.51
+news,Best n-gram + GPT,Beam + both n-grams,-0.67,-1.54,0.0
+names,Beam + both n-grams,Greedy (no language model),-24.73,-27.11,-22.37
+names,Best n-gram + GPT,Beam + both n-grams,0.27,-2.35,2.62

@@ -14,6 +14,7 @@ import pandas as pd
 
 from beam import Beam, Weights
 from common import DATA, RESULTS, read_clips, read_probabilities
+from name_list import read_names
 from ngram import TextModel, folder_of
 from text_errors import count_errors, count_totals
 
@@ -32,7 +33,7 @@ def decode_one(job):
     for model in models.values():
         if len(model.cache) > 500_000:  # keep memory use small
             model.cache.clear()
-    return Beam(weights, **{kind: models[kind] for kind in SYSTEMS[system]}, width=width)(probabilities)[:keep]
+    return Beam(weights, **{kind: models[kind] for kind in SYSTEMS[system]}, width=width, names=read_names() if weights.name else frozenset())(probabilities)[:keep]
 
 
 def error_rates(truth, heard):

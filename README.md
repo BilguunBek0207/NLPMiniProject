@@ -37,13 +37,16 @@ python -m venv .venv
 
 ## New recordings
 
-The test speech above is only from church talks and parliament. To test everyday speech and names, 10 people read 400 new sentences.
+The test speech above is only from church talks and parliament. To test everyday speech and names, there are 400 new sentences for 10 people. So far 5 people have read 40 each.
 
 - `sentences/`: 160 everyday, 120 news-style and 120 with names of people and places. Names are in [brackets], so they can be scored apart. The sentences and the people in them are made up.
 - `src/check_sentences.py`: checks that no sentence shares six words in a row with the n-gram text, then gives every reader 40 different sentences (`sentences/reading_list.csv`).
 - `src/record.py`: the recording page. Open http://127.0.0.1:8770 after starting it. Reader 0 is for trying it. The page shows which microphone it uses. Use the same real microphone for every reader, not a virtual one that removes noise. Close other programs while you record: on a busy computer the browser can lose about 10 ms of sound. The column `holes` in `clips.csv` counts this, and the page asks for a new try.
 - http://127.0.0.1:8770/check, in the same program: listen to every clip and correct the text where the reader said something else.
-- `src/score_new.py`: tests the unchanged system on the checked clips and scores every word. It needs at least 6 readers who finished all 40 sentences. The readers are divided into dev and test by lot, once, before any result is seen.
+- `src/score_new.py`: tests the unchanged system on the checked clips and scores every word. It needs at least 3 readers who finished all 40 sentences. With 6 or more, the readers are divided into dev and test by lot, once, before any result is seen. With fewer, all of them are test and every choice is made on the old dev clips.
+
+- `src/name_list.py`: makes a list of names from the web text. Names are words that nearly always have a capital in the middle of a sentence.
+- `src/protect.py`: tests two ideas against wrong names on the old dev clips: a bonus in the search for words in the list, and keeping the words that MMS was very sure of. Run it after `src/score_new.py`. It writes `results/protect_*.csv` and `results/new_names.csv`.
 
 The recordings stay in `recordings/` on this computer and are never put in Git. Readers have a number, not a name. To delete a reader's recordings, delete the folder `recordings/reader_NN`.
 

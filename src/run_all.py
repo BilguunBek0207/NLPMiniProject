@@ -37,7 +37,7 @@ def together(*chains):
 def main():
     LOGS.mkdir(exist_ok=True)
     chain("prepare_speech.py")
-    together(["acoustic.py"], ["prepare_text.py", "ngram.py word 3 1", "ngram.py char 8 1", "ngram.py word 3 0.1", "ngram.py char 8 0.1", "ngram.py word 3 0.01", "ngram.py char 8 0.01"])
+    together(["acoustic.py"], ["prepare_text.py", "ngram.py word 3 1", "ngram.py char 8 1", "ngram.py word 3 0.1", "ngram.py char 8 0.1", "ngram.py word 3 0.01", "ngram.py char 8 0.01", "name_list.py"])
     chain("search.py tune", "search.py decode")
     chain("gpt.py", "methods.py", "evaluate.py", "analyse.py why", "analyse.py timing", "analyse.py text_size", "figures.py")
 

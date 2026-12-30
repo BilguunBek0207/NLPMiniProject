@@ -3,7 +3,8 @@
 Run:  .venv/Scripts/python src/score_new.py
 First listen to all clips on the page /check of src/record.py. No weight is chosen here: all of them come from the old dev part.
 The split is decided once, by reader, before any result is seen, and saved in results/new_split.json: about 30% dev (for the
-choices of days 3 and 4) and the rest test. Only the test part is shown, and only results without voices are written to results/.
+choices of days 3 and 4) and the rest test. With fewer than FEWEST_DEV readers all of them are test, because a dev part of one
+person says little and would cost a test voice; then days 3 and 4 choose on the old dev clips. Only the test part is shown, and only results without voices are written to results/.
 """
 import json
 from multiprocessing import Pool
@@ -19,7 +20,7 @@ from common import DATA, RESULTS, ROOT, SAMPLE_RATE
 from methods import NAMES
 from text_errors import bootstrap_rate, interval, pick_groups
 
-FEWEST, FULL = 6, 40  # readers, and clips of one reader
+FEWEST, FEWEST_DEV, FULL = 3, 6, 40  # readers to score at all, readers to have a dev part, and clips of one reader
 METHODS = ("greedy", "both", "gpt")
 
 
@@ -46,12 +47,17 @@ def split_readers(readers, file):
     readers = sorted(int(r) for r in readers)
     if not file.exists():
         order = np.random.default_rng(42).permutation(readers).tolist()
-        dev = round(0.3 * len(readers))
+        dev = round(0.3 * len(readers)) if len(readers) >= FEWEST_DEV else 0
         file.write_text(json.dumps({"dev": sorted(order[:dev]), "test": sorted(order[dev:])}))
     split = json.loads(file.read_text())
     if sorted(split["dev"] + split["test"]) != readers:
         raise SystemExit(f"The split was made for readers {sorted(split['dev'] + split['test'])}, but now there are {readers}. Do not add or remove readers after the first scoring.\nIf a reader asked for deletion, take the number out of {file}.")
     return split
+
+
+def muted_share(paths):
+    """Share of samples that are exactly zero. A real room is never silent, so many zeros mean that software muted the pauses."""
+    return float(np.mean([(sf.read(p, dtype="int16", always_2d=True)[0] == 0).mean() for p in paths]))
 
 
 def whole_errors(truth, heard):
@@ -117,7 +123,8 @@ def main(folder=ROOT / "recordings", results=RESULTS, data=DATA):
         raise SystemExit(f"{readers} readers are ready; at least {FEWEST} are needed, and every reader in the folder must be finished. Nothing was scored.")
     split = split_readers(clips.reader.unique(), results / "new_split.json")
     used = clips[clips.use == "yes"].reset_index(drop=True)
-    print(f"{len(clips)} clips from {readers} readers. Not usable: {(clips.use == 'no').sum()}. Text corrected: {(used.changed == 'yes').sum()}. Clips with lost sound: {(used.holes.astype(int) > 0).sum()}.")
+    print(f"{len(clips)} clips from {readers} readers. Not usable: {(clips.use == 'no').sum()}. Text corrected: {(used.changed == 'yes').sum()}.")
+    print(f"Exactly silent: {muted_share(used.path):.0%} of the sound. Clips with short gaps: {(used.holes.astype(int) > 0).sum()}.")
     print("Microphones (clips):", used.microphone.value_counts().to_dict())
     used["split"] = np.where(used.reader.isin(split["dev"]), "dev", "test")
     out = recognise(used, data)

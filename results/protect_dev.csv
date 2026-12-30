@@ -1,0 +1,5 @@
+system,bonus,limit,WER,WER change,low,high,wrong letters,names: words,names: % wrong,names: fixed,names: broken,other: words,other: % wrong,other: fixed,other: broken
+best now,0.0,,9.997,0.0,0.0,0.0,2753.0,190.0,29.474,0.0,0.0,9903.0,8.977,0.0,0.0
+name list,6.0,,9.759,-0.238,-0.371,-0.1,2702.0,190.0,14.737,28.0,0.0,9903.0,8.997,8.0,10.0
+careful mode,0.0,0.999,10.017,0.02,-0.02,0.061,2755.0,190.0,29.474,0.0,0.0,9903.0,8.997,1.0,3.0
+both ideas,6.0,0.999,9.779,-0.218,-0.354,-0.06,2704.0,190.0,14.737,28.0,0.0,9903.0,9.017,9.0,13.0

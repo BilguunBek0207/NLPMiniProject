@@ -132,7 +132,7 @@ def test_unfinished_readers_are_not_scored(call, tmp_path):
 
 def test_split_is_made_once(tmp_path):
     file = tmp_path / "split.json"
-    for readers, dev in ((range(1, 11), 3), (range(1, 7), 2)):
+    for readers, dev in ((range(1, 11), 3), (range(1, 6), 0), (range(1, 7), 2)):
         file.unlink(missing_ok=True)
         split = split_readers(readers, file)
         assert len(split["dev"]) == dev and sorted(split["dev"] + split["test"]) == list(readers)

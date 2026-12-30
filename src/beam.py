@@ -20,6 +20,7 @@ class Weights:
     char: float = 0.0  # alpha for the letter n-gram
     word: float = 0.0  # alpha for the word n-gram
     length: float = 0.0  # beta, for every complete word
+    name: float = 0.0  # bonus for every complete word in the list of names
 
 
 def add(a, b):
@@ -36,8 +37,8 @@ def greedy(probabilities):
 
 
 class Beam:
-    def __init__(self, weights=Weights(), char=None, word=None, width=50):
-        self.weights, self.char, self.word, self.width = weights, char, word, width
+    def __init__(self, weights=Weights(), char=None, word=None, width=50, names=frozenset()):
+        self.weights, self.char, self.word, self.width, self.names = weights, char, word, width, names
 
     def grow(self, text, state, letter):
         """Language model points after adding one letter. state = (points, letter context, word context)."""
@@ -47,6 +48,8 @@ class Beam:
             points += self.weights.char * value
         if letter == " ":  # a word is complete
             points += self.weights.length
+            if self.names and text[text.rfind(" ") + 1 :] in self.names:
+                points += self.weights.name
             if self.word:
                 value, word_context = self.word.next(word_context, text[text.rfind(" ") + 1 :])
                 points += self.weights.word * value
