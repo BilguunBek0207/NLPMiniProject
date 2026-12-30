@@ -107,11 +107,11 @@ def tables(out, methods=METHODS, pairs=(("both", "greedy"), ("gpt", "both")), na
         rate = lambda m, kind: errors[m][kind][0][keep].sum() / errors[m][kind][1][keep].sum() * 100
         for m in methods:
             low, high = interval(redraw(m))
-            rows.append({"clips": group, "method": NAMES[m], "WER": rate(m, "WER"), "WER low": low, "WER high": high, "CER": rate(m, "CER"),
+            rows.append({"clips": group, "method": names[m], "WER": rate(m, "WER"), "WER low": low, "WER high": high, "CER": rate(m, "CER"),
                          "sentences without error": (errors[m]["WER"][0][keep] == 0).mean() * 100, "words": errors[m]["WER"][1][keep].sum()})
         for m, base in pairs:
             low, high = interval(redraw(m) - redraw(base))
-            changes.append({"clips": group, "method": NAMES[m], "compared with": NAMES[base], "WER change": rate(m, "WER") - rate(base, "WER"), "low": low, "high": high})
+            changes.append({"clips": group, "method": names[m], "compared with": names[base], "WER change": rate(m, "WER") - rate(base, "WER"), "low": low, "high": high})
     return pd.DataFrame(rows).round(2), pd.DataFrame(changes).round(2)
 
 
