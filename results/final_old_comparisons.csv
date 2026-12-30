@@ -1,0 +1,5 @@
+question,method,compared with,WER change,low,high,answer
+Does the LSTM make the search better?,Beam + letter n-gram + LSTM,Beam + both n-grams,-0.45,-0.67,-0.24,yes
+Does the GPT still help after the LSTM?,Letter n-gram + LSTM + GPT,Beam + letter n-gram + LSTM,-0.53,-0.7,-0.35,yes
+Does the name list help?,Letter n-gram + LSTM + GPT + name list,Letter n-gram + LSTM + GPT,-0.13,-0.25,0.0,not clear
+Is the final system better than the old best?,Letter n-gram + LSTM + GPT + name list,Both n-grams + GPT (old best),-0.47,-0.68,-0.26,yes
