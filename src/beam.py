@@ -21,6 +21,7 @@ class Weights:
     word: float = 0.0  # alpha for the word n-gram
     length: float = 0.0  # beta, for every complete word
     name: float = 0.0  # bonus for every complete word in the list of names
+    neural: float = 0.0  # alpha for the neural letter model (LSTM)
 
 
 def add(a, b):
@@ -37,8 +38,8 @@ def greedy(probabilities):
 
 
 class Beam:
-    def __init__(self, weights=Weights(), char=None, word=None, width=50, names=frozenset()):
-        self.weights, self.char, self.word, self.width, self.names = weights, char, word, width, names
+    def __init__(self, weights=Weights(), char=None, word=None, width=50, names=frozenset(), neural=None):
+        self.weights, self.char, self.word, self.width, self.names, self.neural = weights, char, word, width, names, neural
 
     def grow(self, text, state, letter):
         """Language model points after adding one letter. state = (points, letter context, word context)."""
@@ -46,6 +47,8 @@ class Beam:
         if self.char:
             value, char_context = self.char.next(char_context, letter)
             points += self.weights.char * value
+        if self.neural:  # the LSTM has already looked at `text`
+            points += self.weights.neural * self.neural.next[text][self.neural.column[letter]]
         if letter == " ":  # a word is complete
             points += self.weights.length
             if self.names and text[text.rfind(" ") + 1 :] in self.names:
@@ -59,7 +62,11 @@ class Beam:
         """Returns a list of (sentence, log P(sentence | sound), total score), best first."""
         states = {"": (0.0, self.char.start() if self.char else 0, self.word.start() if self.word else 0)}
         beam = {"": (0.0, -inf)}  # beginning: (ends with blank, ends with a letter)
+        if self.neural:
+            self.neural.reset()
         for step in probabilities.tolist():
+            if self.neural:  # all new beginnings of this step together, in one call to the graphics card
+                self.neural.prepare(beam)
             letters = [(LETTERS[i - 1], p) for i, p in enumerate(step) if i and p > MIN_LETTER]
             blank, by_letter, new = step[0], dict(zip(LETTERS, step[1:])), {}
             for text, (b, l) in beam.items():

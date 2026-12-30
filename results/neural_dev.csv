@@ -1,0 +1,6 @@
+system,dev WER,dev CER,seconds per clip,change vs char,low vs char,high vs char,change vs both,low vs both,high vs both
+Letter n-gram,11.315,4.263,0.09,0.0,0.0,0.0,0.624,0.358,0.877
+Both n-grams (best now),10.691,4.133,0.06,-0.624,-0.877,-0.358,0.0,0.0,0.0
+LSTM,10.651,4.325,0.198,-0.664,-1.16,-0.212,-0.04,-0.458,0.341
+Letter n-gram + LSTM,10.225,4.066,0.226,-1.09,-1.43,-0.759,-0.466,-0.798,-0.138
+LSTM + word n-gram,10.314,4.051,0.219,-1.001,-1.374,-0.613,-0.376,-0.689,-0.05

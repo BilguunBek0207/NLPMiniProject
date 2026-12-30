@@ -1,4 +1,4 @@
-"""Run the whole project again, from the downloaded files to the figures. Takes about 40 minutes.
+"""Run the whole project again, from the downloaded files to the figures. Takes about 1.5 hours.
 
 Run:  .venv/Scripts/python src/run_all.py
 The downloads must be there first (src/download.py). Steps that do not need each other run at the same time.
@@ -40,6 +40,7 @@ def main():
     together(["acoustic.py"], ["prepare_text.py", "ngram.py word 3 1", "ngram.py char 8 1", "ngram.py word 3 0.1", "ngram.py char 8 0.1", "ngram.py word 3 0.01", "ngram.py char 8 0.01", "name_list.py"])
     chain("search.py tune", "search.py decode")
     chain("gpt.py", "methods.py", "evaluate.py", "analyse.py why", "analyse.py timing", "analyse.py text_size", "figures.py")
+    chain("neural.py train", "neural.py compare", "neural_search.py")  # day 4, about 45 minutes
 
 
 if __name__ == "__main__":

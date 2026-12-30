@@ -1,0 +1,20 @@
+{
+  "neural": {
+    "char": 0.0,
+    "word": 0.0,
+    "length": 3.0,
+    "neural": 1.5
+  },
+  "char_neural": {
+    "char": 0.4,
+    "word": 0.0,
+    "length": 1.5,
+    "neural": 0.7
+  },
+  "neural_word": {
+    "char": 0.0,
+    "word": 0.5,
+    "length": 5.0,
+    "neural": 0.8
+  }
+}

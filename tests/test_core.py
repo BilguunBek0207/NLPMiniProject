@@ -114,3 +114,19 @@ def test_errors():
     assert (chars[0], words[0]) == (1, 1)
     assert count_totals(["за сайн байна уу бүх хүмүүс ээ"])[1][0] == 3  # the first and the last three words are not scored
     assert word_pairs("х а б в х х х", "а в") == [("а", "а"), ("б", None), ("в", "в")]
+
+
+def test_lstm_in_the_beam_gives_the_same_points_as_reading_the_text():
+    import torch
+
+    from neural import LetterNet, Scorer, score_texts
+
+    torch.manual_seed(0)
+    model = LetterNet().eval()
+    rng = np.random.default_rng(5)
+    p = np.log(rng.dirichlet(np.full(len(LETTERS) + 1, 0.3), 30))
+    plain = Beam(Weights(), width=8)(p)
+    assert Beam(Weights(), width=8, neural=Scorer(model, "cpu"))(p) == plain  # weight 0: nothing changes
+    found = Beam(Weights(neural=1), width=8, neural=Scorer(model, "cpu"))(p)
+    texts = [t for t, _, _ in found[:5]]
+    assert np.allclose([total - sound for _, sound, total in found[:5]], score_texts(model, texts, device="cpu"), atol=1e-3)

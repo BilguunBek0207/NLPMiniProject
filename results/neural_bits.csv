@@ -1,0 +1,3 @@
+text,letter n-gram,LSTM
+old dev clips,1.628,1.549
+old test clips,1.648,1.577

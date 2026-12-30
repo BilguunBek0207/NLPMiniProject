@@ -20,6 +20,8 @@ sound -> MMS -> letter probabilities -> beam search + n-gram models -> 50 candid
 | `methods.py` | The final answer of every method, and the spelling dictionary |
 | `evaluate.py` | Test results with 95% ranges |
 | `analyse.py` | Experiments that ask why a method is better or worse |
+| `neural.py` | A small neural letter model (LSTM, 5M parameters), trained on the same text as the n-grams |
+| `neural_search.py` | The LSTM inside the beam search, compared with the letter n-gram on dev |
 
 ## Run it again
 
@@ -29,7 +31,7 @@ You need Windows, Python 3.12 and an NVIDIA graphics card with 6 GB of memory. T
 python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt
 .venv/Scripts/python src/download.py speech        also: gpt, text and mms (6.5 GB together, from Hugging Face)
-.venv/Scripts/python src/run_all.py                every step, about 40 minutes
+.venv/Scripts/python src/run_all.py                every step, about 1.5 hours
 .venv/Scripts/python -m pytest -q tests            checks the code written from scratch
 ```
 
