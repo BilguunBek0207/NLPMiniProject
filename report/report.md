@@ -6,6 +6,7 @@
 - **Almost all of the gain comes from simple n-gram models inside the search** (30.8% to 11.8%). The GPT adds 0.6 points more.
 - **When the language model acts matters more than which one it is.** Used only after the search, the letter n-gram, the word n-gram and the GPT all stop at about 24%.
 - **Earlier sentences did not help.** This differs from the Stanford report that we followed.
+- **Five more days made it better and tested it more honestly.** A small neural letter model inside the search and a list of names lower wrong words to **10.7%** on the old test clips. On complete sentences read by 5 new people, the error rate is higher: **17.7%**, against 19.4% for the old best method.
 
 ## 1. Question
 
@@ -146,19 +147,78 @@ Yes, mainly for the word n-gram. Ten times more text lowers its dev WER from 22.
 
 ![Effect of the amount of text](figure_text_size.png)
 
-## 6. Limits
+## 6. Five more days: complete sentences, names and a neural model in the search
+
+Sections 4 and 5 pointed to three weaknesses: the test clips are cut, names are not measured, and a neural model only chooses at the end. We worked on each for five days. All settings were again chosen on the old dev clips. The weights were committed to Git before the first test run, and each test part was used once.
+
+### New recordings of complete sentences
+We wrote 400 new sentences (everyday, news-style, and with names of people and places) and checked that none shares six words in a row with the text of the n-grams. Five people read 40 sentences each on one laptop, half in a quiet room and half with background noise. We listened to every clip and corrected the text where the reader said something else; 7 of 200 clips could not be used. Every word of a sentence is scored. With only five readers, all are test, and the 95% ranges come from drawing readers again.
+
+### Names
+We made a list of 15,667 name forms from the web text: words that, in the middle of a sentence, are written with a capital at least 90% of the time. A word on the list gets a bonus in the search. On dev the best bonus was 6. A second idea, keeping a word that MMS was very sure of, did not help: when MMS was at least 95% sure of a word that the system changed, MMS was right only 5% of the time.
+
+### A small neural model inside the search
+We trained a letter-level LSTM (5.1M parameters) on the same 120 million letters as the n-grams, in 26 minutes on the laptop's graphics card. It predicts the correct test text at 1.58 bits per letter, against 1.65 for the letter n-gram. Inside the beam search it keeps one memory for each of the 50 beginnings, and all new ones of a 20 ms step are computed together. On dev, letter n-gram + LSTM was the best search (10.23% against 10.69% for both n-grams), at about 0.2 s per clip instead of 0.06 s.
+
+### Results
+
+| Method | Old test WER % (95% range) | New sentences WER % (95% range) | Names wrong % |
+|---|---|---|---|
+| Greedy | 30.9 (29.5 to 32.3) | 44.3 (37.2 to 57.0) | 57 |
+| Beam + both n-grams | 11.8 (11.2 to 12.4) | 20.2 (13.1 to 33.9) | 34 |
+| Both n-grams + GPT (old best) | 11.2 (10.6 to 11.8) | 19.4 (12.6 to 32.3) | 33 |
+| Beam + letter n-gram + LSTM | 11.4 (10.8 to 12.0) | 19.9 (13.2 to 32.7) | 30 |
+| Letter n-gram + LSTM + GPT | 10.9 (10.3 to 11.4) | 18.3 (11.7 to 30.6) | 33 |
+| **+ name list (final)** | **10.7** (10.1 to 11.3) | **17.7** (11.4 to 29.9) | **26** |
+
+The old test is scored as before (middle of each clip); the new sentences are scored whole. Names: 100 marked name words in the new sentences.
+
+| Question | Old test: change (95% range) | New sentences: change (95% range) |
+|---|---|---|
+| Does the LSTM make the search better? | -0.45 (-0.67 to -0.24): yes | -0.29 (-1.18 to +0.36): not clear |
+| Does the GPT still help after the LSTM? | -0.53 (-0.70 to -0.35): yes | -1.61 (-2.24 to -1.12): yes |
+| Does the name list help? | -0.13 (-0.25 to 0.00): not clear | -0.59 (-1.02 to +0.07): not clear; for name sentences -2.75 (-4.35 to -0.86): yes |
+| Is the final system better than the old best? | -0.47 (-0.68 to -0.26): yes | -1.68 (-2.69 to -0.77): yes |
+
+### What the new results show
+- **Complete sentences of new people are much harder.** The old best method gets 19.4% of the words wrong, not 11.2%. Part of this is the scoring: every word counts now, including the first and last ones. The quiet part (17.6%) is easier than the noisy part (21.2%). One reader had 46% wrong words, the others 12 to 15%; we found no reason in the sound and kept the reader.
+- **The neural model inside the search helps, as section 5 expected**, but by less than the GPT step after it on the new sentences. Together they make the final system better on both test parts.
+- **The name list helps names and costs little elsewhere.** Wrong names fall from 33% to 26% on the new sentences. On everyday sentences it is slightly worse (+0.4, not clear). The dev names were nearly all church names, so the list was chosen without seeing everyday names.
+
+The final system fixed 23 new sentences and broke 8 of 193, compared with the old best:
+
+| Correct | Old best | Final |
+|---|---|---|
+| анхбаяр москвагаас ирэхдээ шоколад авчирчээ | анх хоёр москвагаас ирэхдээ шаглаад авч иржээ | анхбаяр москвагаас ирэхдээ шаглаад авч иржээ |
+| зүүнхараа орох замд цас их хунгарлажээ | зүүн хараа орох замд … | зүүнхараа орох замд … (right) |
+| амарсанаа өчигдөр зайсан толгой руу гүйж гарсан | амар санаа өчигдөр … | амарсанаа өчигдөр … (right) |
+| өнгөрсөн намар нямдорж гуай ховдоос тарвас авчирсан | … нямдорж ховдоос харуусавчирсан | … нямдорж гуа ховдоос харуус авчирсан |
+| австралид байгаа соёлмаа руу шөнө залгалаа | даралт байгаа соёлмаар оршин залгалаа | асралт байгаа соёлмаа оршин залгалаа |
+| төмөр дархан содномд шинэ хутга хийж өгөв | (right) | … содомд … (broken name) |
+| маргааш бороо орвол бид гэртээ л байцгаая | (right) | … гэртээ л байцаа |
+| нүдний шил маань хагарчихсан тул самбар харагдахгүй байна | нүдний шил нь … | нүдний шилэн … |
+| хүүхдүүд гадаа тоглож байгаад хувцсаа норгочихсон | … хувцаанорохчихсон | … хувцаа нь орхичихсон |
+| өвлийн амралтаар мөсөн гулгууртай газар их хүнтэй байдаг | … гулгуур байгаа тэр их хүнтэй … | … гулгуур байгаа цаг их үнэтэй … |
+
+The first five have fewer wrong words with the final system, the last five more (random examples). The fixes are mostly names and words that are written together. The breaks include a name (*содномд*) and a common word in place of the right one (*үнэтэй*, "expensive", for *хүнтэй*, "crowded").
+
+## 7. Limits
 
 - **The clips are easier than real life.** The publisher removed noisy clips and clips where another speech model disagreed too much with the transcript. Real error rates will be higher. The comparison between methods is safer than the absolute numbers.
 - **We score only the middle of each clip**, because the edges are unreliable.
 - **Voices may repeat.** The data has no speaker names, so the same speaker or interpreter can be in dev and test.
 - **The GPT may have read some of the talks.** It learned from web text that we cannot check. Its gain is the same for church and parliament (0.6 points), so we see no sign of a large effect.
-- **Dev and test are the same two kinds of speech.** We do not know how well the weights work for everyday conversation.
+- **Dev and test are the same two kinds of speech.** The weights were chosen on church and parliament speech only. The new sentences show they still help everyday speech, but they may not be the best weights for it.
+- **The new test is small.** 5 readers, 193 sentences, one laptop, all read aloud rather than spoken freely, so the 95% ranges are wide (about 11% to 30% for the final system).
+- **The microphone removed the pauses.** The readers used a virtual microphone (SteelSeries Sonar) that set the sound between words to exact silence: 45% of all samples are zero. The noisy part is therefore probably easier than a really noisy room.
 - **The experiments in section 5 use the test set** (except the amount of text). They explain results; no setting was chosen with them.
 
-## 7. Conclusion and next steps
+## 8. Conclusion and next steps
 
 For Mongolian speech-to-text, a letter n-gram inside the beam search is the best value: it is simple, it needs no GPU, and it removes most of the mistakes. A GPT is a small extra.
 
-1. **Let a neural model act inside the search**, for example a small letter-level network. Section 5 suggests that this is where the gain is.
-2. **Record a new test set of complete sentences**, to check the numbers without cut clips.
-3. **Test names separately.** In our examples, language models sometimes replace a correct name with a common word.
+The five extra days confirmed this and added a little: a small neural letter model inside the search, a GPT after it and a list of names give 10.7% on the old test and 17.7% on complete sentences of new people.
+
+1. **Record more people, on phones and in really noisy places**, and speech that is not read aloud. With 5 readers the ranges are too wide to compare small ideas.
+2. **Choose the weights on everyday speech**, with a dev part of new readers.
+3. **A larger neural model inside the search.** The LSTM was 4 times slower than the n-gram search but still much faster than real time, so there is room.
