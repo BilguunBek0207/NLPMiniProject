@@ -16,6 +16,7 @@ import pandas as pd
 import search
 from beam import Beam, Weights
 from common import DATA, RESULTS, read_clips, read_probabilities
+from name_list import read_names
 from ngram import TextModel, folder_of
 from text_errors import bootstrap_rate, count_errors, count_totals, interval, pick_groups
 
@@ -42,7 +43,8 @@ def decode_one(job):
         if len(model.cache) > 500_000:
             model.cache.clear()
     start = time.perf_counter()
-    found = Beam(weights, **{kind: models[kind] for kind in SYSTEMS[system]}, width=width)(probabilities)[:keep]
+    names = read_names() if weights.name else frozenset()
+    found = Beam(weights, **{kind: models[kind] for kind in SYSTEMS[system]}, width=width, names=names)(probabilities)[:keep]
     return found, time.perf_counter() - start
 
 

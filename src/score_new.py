@@ -97,19 +97,19 @@ def recognise(clips, data):
     return clips.assign(greedy=[greedy(p) for p in probabilities], both=[r[0][0] for r in found], gpt=clips.file.map(best))
 
 
-def tables(out):
+def tables(out, methods=METHODS, pairs=(("both", "greedy"), ("gpt", "both")), names=NAMES):
     """Error rates with 95% ranges. Readers are drawn again, not clips: clips of one reader are alike."""
-    errors, rows, changes = {m: whole_errors(out.truth, out[m]) for m in METHODS}, [], []
+    errors, rows, changes = {m: whole_errors(out.truth, out[m]) for m in methods}, [], []
     groups = {"all": np.ones(len(out), bool)} | {p: (out.part == p).to_numpy() for p in ("quiet", "noisy")} | {k: (out.kind == k).to_numpy() for k in ("everyday", "news", "names")}
     for group, keep in groups.items():
         draws = pick_groups(out.reader[keep])
         redraw = lambda m: bootstrap_rate(errors[m]["WER"][0][keep], errors[m]["WER"][1][keep], draws) * 100
         rate = lambda m, kind: errors[m][kind][0][keep].sum() / errors[m][kind][1][keep].sum() * 100
-        for m in METHODS:
+        for m in methods:
             low, high = interval(redraw(m))
             rows.append({"clips": group, "method": NAMES[m], "WER": rate(m, "WER"), "WER low": low, "WER high": high, "CER": rate(m, "CER"),
                          "sentences without error": (errors[m]["WER"][0][keep] == 0).mean() * 100, "words": errors[m]["WER"][1][keep].sum()})
-        for m, base in (("both", "greedy"), ("gpt", "both")):
+        for m, base in pairs:
             low, high = interval(redraw(m) - redraw(base))
             changes.append({"clips": group, "method": NAMES[m], "compared with": NAMES[base], "WER change": rate(m, "WER") - rate(base, "WER"), "low": low, "high": high})
     return pd.DataFrame(rows).round(2), pd.DataFrame(changes).round(2)

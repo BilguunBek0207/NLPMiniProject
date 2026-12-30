@@ -22,6 +22,7 @@ sound -> MMS -> letter probabilities -> beam search + n-gram models -> 50 candid
 | `analyse.py` | Experiments that ask why a method is better or worse |
 | `neural.py` | A small neural letter model (LSTM, 5M parameters), trained on the same text as the n-grams |
 | `neural_search.py` | The LSTM inside the beam search, compared with the letter n-gram on dev |
+| `final.py` | Freezes the final system on dev, then tests every method once on the old test clips and the new recordings |
 
 ## Run it again
 

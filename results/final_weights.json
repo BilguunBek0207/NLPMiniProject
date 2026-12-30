@@ -1,0 +1,20 @@
+{
+  "search": {
+    "char": 0.4,
+    "word": 0.0,
+    "length": 1.5,
+    "name": 0.0,
+    "neural": 0.7
+  },
+  "gpt": {
+    "ngram": 0.75,
+    "gpt": 0.6,
+    "length": 2.5
+  },
+  "name bonus": 6.0,
+  "gpt with names": {
+    "ngram": 0.75,
+    "gpt": 0.5,
+    "length": 1.5
+  }
+}
